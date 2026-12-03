@@ -236,10 +236,7 @@ if self.manager.settings.get('remove_orphaned', True):
     // ST 索引里没有引用时，后台扫描当前 root 补全引用列表
     "reference_scan": true,
     "reference_scan_limit": 400,
-    "reference_scan_extensions": [],
-
-    // 可选：启动自检用的符号名（配合 debug 使用，验证完删掉）
-    "selftest_symbol": "is_sensitive_info"
+    "reference_scan_extensions": []
 }
 ```
 
@@ -269,14 +266,14 @@ if self.manager.settings.get('remove_orphaned', True):
 正常日志长这样：
 
 ```
-plugin_loaded (ST 4200)
-probe: redirect ACTIVE
+plugin_loaded (ST 4215)
 goto_definition(is_sensitive_info): 3 -> 1 (root=...\Branch1, excluded=...\Branch2;...\Branch3)
 hover(is_sensitive_info): 1 def, 0 ref
 hover(is_sensitive_info): scan 6 ref
 ```
 
-`probe: redirect ACTIVE` 表示改道生效；`NOT ACTIVE` 说明有别的包也接管了该命令。
+`Show Current Isolation` 里的 `redirect: on` 表示改道生效；如果显示 `redirect: off`，
+说明有别的包也接管了该命令，或者插件没加载。
 
 ## 注意
 

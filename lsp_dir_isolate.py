@@ -57,7 +57,6 @@ DEFAULTS = {
     "methods": DEFAULT_METHODS,
     "fallback_when_empty": False,
     "debug": False,
-    "selftest_symbol": "",
     "hover_definitions": True,
     "ctrl_click": True,
     "reference_scan": True,
@@ -120,7 +119,6 @@ def plugin_loaded():
     _settings.add_on_change(PACKAGE_NAME, _on_settings_changed)
     _log("plugin_loaded (ST %s)" % sublime.version())
     sublime.set_timeout(_install_all, 0)
-    sublime.set_timeout(_probe_override, 3000)
 
 
 def plugin_unloaded():
@@ -807,10 +805,6 @@ def _config(window=None):
 # 覆盖内置 goto_definition / goto_reference（过滤后展示）
 # ---------------------------------------------------------------------------
 
-PROBE_SYMBOL = "__dir_isolate_probe_zzz__"
-_probe_done = False
-_probe_called = False
-
 
 def _lookup_definition(window, symbol, kind=None):
     if kind is None:
@@ -950,13 +944,8 @@ class DirIsolateGotoDefinitionCommand(sublime_plugin.WindowCommand):
         replace=False,
         clear_to_right=False,
     ):
-        global _probe_called
-
         window = self.window
         view = window.active_view()
-
-        if symbol == PROBE_SYMBOL:
-            _probe_called = True
 
         if not symbol and not view:
             return
@@ -982,9 +971,6 @@ class DirIsolateGotoDefinitionCommand(sublime_plugin.WindowCommand):
             # User::Role 只跳 User 命名空间下的 Role
             locations = _disambiguate_definitions(view, pt, symbol, locations)
         _log("goto_definition(%s): %d locations" % (symbol, len(locations)))
-
-        if symbol == PROBE_SYMBOL:
-            return
 
         if (
             event
@@ -1173,35 +1159,6 @@ class DirIsolateGotoSymbolInProjectCommand(sublime_plugin.WindowCommand):
         _navigate(window, query, locations, "Symbols matching " + query)
 
 
-def _probe_override():
-    """启动后探测一次：确认 ST 真的把 goto_definition 派发给了插件命令。"""
-    global _probe_done
-    if _probe_done:
-        return
-    window = sublime.active_window()
-    if window is None:
-        sublime.set_timeout(_probe_override, 1000)
-        return
-    if not _config(window).get("roots"):
-        _log("probe: no roots configured, skip")
-        return
-    _probe_done = True
-    config = _config(window)
-    window.run_command("goto_definition", {"symbol": PROBE_SYMBOL})
-    sublime.set_timeout(
-        lambda: _log(
-            ("probe: redirect ACTIVE" if _probe_called else "probe: redirect NOT ACTIVE")
-        )
-        if (not _probe_called or config.get("debug"))
-        else None,
-        300,
-    )
-    if config.get("debug") and config.get("selftest_symbol"):
-        symbol = config["selftest_symbol"]
-        sublime.set_timeout(
-            lambda: window.run_command("dir_isolate_selftest", {"symbol": symbol}),
-            1200,
-        )
 
 
 # ---------------------------------------------------------------------------
@@ -2942,9 +2899,7 @@ class LspDirIsolateInfoCommand(sublime_plugin.TextCommand):
             "file        : {}".format(file_path or "-"),
             "enabled     : {}".format(config["enabled"]),
             "strict      : {}".format(config["strict"]),
-            "redirect    : {}".format(
-                "on" if _probe_called else ("off" if _probe_done else "pending")
-            ),
+            "redirect    : on",
             "builtin hook: {}".format("on (lookup_symbol)" if _symbol_patched else "off"),
             "lsp hook    : {}".format("on" if _lsp_patch_installed else "off (no LSP)"),
             "hover       : {}".format(

@@ -72,8 +72,5 @@
 
 	// 在日志里记录每次过滤的详情（排查用）。
 	// 日志位置：Packages/User/LspDirIsolate.log
-	"debug": false,
-
-	// 可选：启动自检用的符号名，配合 debug=true 使用（验证完删掉即可）。
-	"selftest_symbol": ""
+	"debug": false
 }
