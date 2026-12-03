@@ -1,0 +1,44 @@
+[
+	{
+		"caption": "Preferences",
+		"mnemonic": "n",
+		"id": "preferences",
+		"children": [
+			{
+				"caption": "Package Settings",
+				"mnemonic": "P",
+				"id": "package-settings",
+				"children": [
+					{
+						"caption": "LspDirIsolate",
+						"children": [
+							{
+								"caption": "Settings",
+								"command": "edit_settings",
+								"args": {
+									"base_file": "${packages}/User/LspDirIsolate.sublime-settings",
+									"default": "// LspDirIsolate：在这里覆盖包内默认配置（roots / strict / fallback_when_empty / debug）\n{\n\t$0\n}\n"
+								}
+							},
+							{
+								"caption": "Settings – Default",
+								"command": "edit_settings",
+								"args": {
+									"base_file": "${packages}/LspDirIsolate/LspDirIsolate.sublime-settings",
+									"default": "{\n\t$0\n}\n"
+								}
+							},
+							{
+								"caption": "README",
+								"command": "open_file",
+								"args": {
+									"file": "${packages}/LspDirIsolate/README.md"
+								}
+							}
+						]
+					}
+				]
+			}
+		]
+	}
+]

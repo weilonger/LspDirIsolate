@@ -1,0 +1,79 @@
+{
+	// ---------------------------------------------------------------------
+	// LspDirIsolate —— 只保留“当前文件所在目录”的跳转结果
+	// ---------------------------------------------------------------------
+	//
+	// 对 Sublime 内置的 Goto Definition (F12) / Goto Reference (Shift+F12)
+	// 生效；装了 LSP 插件时也会过滤 LSP 的跳转结果。
+	//
+	// 重要：只有在下面配置了 roots 之后插件才会生效。
+	//       没配 roots 时它不会碰任何跳转命令。
+
+	// 总开关。也可以用命令面板 "LspDirIsolate: Toggle On/Off" 切换。
+	"enabled": true,
+
+	// 隔离目录（互为副本的目录，例如三个分支）。
+	// 只有配置了这里，插件才开始过滤。
+	//
+	// 写法一：逐个列出
+	//   ["D:/code/advyzon/Branch1", "D:/code/advyzon/Branch2", "D:/code/advyzon/Branch3"]
+	// 写法二：glob（推荐，分支增删不用改）
+	//   ["D:/code/advyzon/Branch*"]
+	// 写法三：分支 + 分支下面的每个项目都各算一个隔离区
+	//   ["D:/code/advyzon/Branch*", "D:/code/advyzon/Branch*/*"]
+	//   -> 编辑 Branch1/CRM_NEW 时只看到 Branch1/CRM_NEW 的结果，
+	//      Branch2/CRM_NEW、Branch1/Home 的结果都会被排除。
+	// 同时存在父子目录时，取“最深”的那个作为当前隔离区（子目录优先）。
+	// 也支持环境变量：["%USERPROFILE%/code/advyzon/Branch*"]
+	"roots": [
+		"D:/document/code/advyzon/Branch*",
+		"D:/document/code/advyzon/Branch*/*"
+	],
+
+	// 可选：roots 为空时，是否退而使用当前窗口的 project folders（Project > Add Folder 加的目录）。
+	// 默认 false —— 保持“必须显式配置才生效”的行为。
+	"auto_roots_from_window": false,
+
+	// false（推荐）：只排除“其它隔离目录”里的结果。
+	//                 当前目录外的 gem、系统头文件、node_modules 等照常显示。
+	// true          ：白名单模式，只保留当前隔离目录内的结果，其它一律隐藏。
+	"strict": false,
+
+	// 过滤哪些 LSP 请求（只在装了 LSP 插件时生效；内置跳转走另一条路径）。
+	"methods": [
+		"textDocument/definition",
+		"textDocument/declaration",
+		"textDocument/typeDefinition",
+		"textDocument/implementation",
+		"textDocument/references",
+		"workspace/symbol"
+	],
+
+	// 过滤后如果一条都不剩，是否退回未过滤的原始结果。
+	// 保持 false 才是真正的“隔离”：其它分支的定义会被隐藏。
+	"fallback_when_empty": false,
+
+	// 悬停定义弹窗（原生悬停是 C++ 实现，拦不到，这里关掉后由插件接管）。
+	"hover_definitions": true,
+
+	// Ctrl + 左键：跳转到定义（有多个结果时弹 quick panel）。
+	// 只有配置了 roots 且 enabled=true 时才接管；否则 Ctrl+左键还是原生“加光标”。
+	"ctrl_click": true,
+
+	// ST 的引用索引不覆盖所有语法（Ruby 的方法调用基本没有），索引里查不到时
+	// 插件会在后台扫描当前 root 里的文本文件来补全引用列表。
+	"reference_scan": true,
+
+	// 引用扫描最多记录多少条（防止一个大符号把弹窗撑爆）。
+	"reference_scan_limit": 400,
+
+	// 引用扫描的文件后缀；留空表示用内置的一整套（rb/py/js/ts/php/go/java...）。
+	"reference_scan_extensions": [],
+
+	// 在日志里记录每次过滤的详情（排查用）。
+	// 日志位置：Packages/User/LspDirIsolate.log
+	"debug": false,
+
+	// 可选：启动自检用的符号名，配合 debug=true 使用（验证完删掉即可）。
+	"selftest_symbol": ""
+}

@@ -1,0 +1,14 @@
+[
+	// Ctrl + 左键：按当前隔离目录过滤后跳转定义；有多个时弹 quick panel。
+	// context 里的设置由插件在“已配置 roots 且启用”时才会置为 true，
+	// 否则不匹配本条目，Ctrl+左键仍然是原生的“加光标”。
+	{
+		"button": "button1",
+		"count": 1,
+		"modifiers": ["ctrl"],
+		"command": "dir_isolate_goto_definition",
+		"context": [
+			{ "key": "setting.lsp_dir_isolate_active", "operator": "equal", "operand": true }
+		]
+	}
+]
