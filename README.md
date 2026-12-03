@@ -10,6 +10,23 @@
 
 **只有配置了 `roots` 才会生效；不配置时插件完全不介入。**
 
+## 功能一览
+
+| 功能 | 说明 |
+|---|---|
+| 隔离目录过滤 | 只保留当前 `roots` 目录里的结果。`roots` 支持 glob（`Branch*` + `Branch*/*`），可以隔离到“分支下的某个项目”，`Branch1/CRM_NEW` 与 `Branch2/CRM_NEW` 互不影响 |
+| 原生跳转改道 | `F12`、`Ctrl+F12`、`Shift+F12`、`Ctrl+Shift+R` 全部转到本插件实现，结果先按目录过滤再展示；单结果直跳，多结果 quick panel |
+| 悬停接管 | 关掉原生 `show_definitions`，由 `on_hover` 自己画弹窗，过滤规则和跳转完全一致 |
+| `Ctrl+左键` 双向 | 在调用处 → 跳定义；在定义自身上 → 列出引用（`References to ...`，不含自己）；多个结果弹 quick panel。未配置 `roots` 时保留原生“加光标” |
+| 引用兜底扫描 | ST 引用索引查不到时，先搜已打开文件，再后台扫描当前 root（整词匹配，跳过 `.git` / `node_modules` / `vendor` / `build` 等），扫完回填弹窗；5 分钟缓存 |
+| 命名空间消歧 | `User::Role`、`CustomElementHelper::ENTITY` 按完整限定名匹配，同名不同命名空间双向都不串台；定义文件没写 `module` 时按目录兜底 |
+| 方法作用域 | 方法按“当前类/模块 + `include` / `extend` / `prepend` + 父类”判断，间接 include、父类的父类最多向上展开 5 层，别的类的同名方法不会算进来 |
+| 引用方向过滤 | 只有当引用点在定义类内、引用所在类 include/继承了定义类、或引用写在定义类 include 的模块里时才算引用；两边 include 同一个模块不算 |
+| controller → route | 在 controller 的 `def action` 上 `Ctrl+左键` 或悬停，除引用外还列出 `config/routes.rb` 里映射到 `controller#action` 的行；支持 `resources` / `resource` / `namespace` / `member` / `collection` / `only:` / `except:` / `action:` 覆盖 / 嵌套 resources |
+| route → controller | 在 `routes.rb` 点 `"clients#card_list"` 里的 action 时，先按当前 `namespace` 算出真实 controller，只跳对应文件，不再弹别的 controller 里的同名方法（CSS 同名符号也会排除） |
+| 增量缓存 | 作用域解析、路由表都按 `(路径, mtime, size)` 缓存，外部改文件（切分支、格式化）后自动失效 |
+| 可配置 | `reference_scan`、`hover_definitions`、`ctrl_click`、`strict`、`fallback_when_empty` 等都能单独关掉 |
+
 ## 做法
 
 Sublime Text 4 的 `goto_definition` / `goto_reference` 是**原生实现**（C++，不在
