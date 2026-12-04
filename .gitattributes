@@ -1,0 +1,3 @@
+# Files that have no functionality in the installed package.
+/.gitignore export-ignore
+/.gitattributes export-ignore
